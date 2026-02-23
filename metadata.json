@@ -1,0 +1,5 @@
+{
+  "name": "QuantAI - 智能量化交易终端",
+  "description": "基于大模型的专业级量化交易系统，涵盖指数择时、情绪研判、主线发现及模式预警。",
+  "requestFramePermissions": []
+}

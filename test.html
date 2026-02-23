@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Page</title>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: block;
+        }
+        
+        h1 {
+            color: #ffffff;
+            font-size: 24px;
+        }
+        
+        p {
+            color: #ffffff;
+            font-size: 16px;
+        }
+        
+        .test-box {
+            width: 200px;
+            height: 200px;
+            background-color: #333333;
+            border: 1px solid #ffffff;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Page</h1>
+    <p>This is a simple HTML test page.</p>
+    <p>Current time: <span id="time"></span></p>
+    <div class="test-box">
+        Test Box
+    </div>
+    
+    <script>
+        // Update time every second
+        function updateTime() {
+            document.getElementById('time').textContent = new Date().toLocaleTimeString();
+        }
+        
+        updateTime();
+        setInterval(updateTime, 1000);
+        
+        console.log('Test page loaded successfully');
+    </script>
+</body>
+</html>

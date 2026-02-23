@@ -1,0 +1,128 @@
+version: '3.8'
+
+services:
+  # 前端服务
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - quantai-network
+
+  # 后端服务
+  backend:
+    build:
+      context: ./quantai-backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+      - kafka
+    environment:
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=quantai
+      - POSTGRES_PASSWORD=quantai123
+      - POSTGRES_DB=quantai
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - KAFKA_BROKERS=kafka:9092
+      - KAFKA_TOPIC=quantai-signals
+      - SERVER_PORT=8000
+    volumes:
+      - ./quantai-backend/configs:/app/configs
+    networks:
+      - quantai-network
+
+  # PostgreSQL数据库
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=quantai
+      - POSTGRES_PASSWORD=quantai123
+      - POSTGRES_DB=quantai
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - quantai-network
+
+  # Redis缓存
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - quantai-network
+
+  # Kafka消息队列
+  kafka:
+    image: bitnami/kafka:3.5
+    ports:
+      - "9092:9092"
+      - "2181:2181"
+    environment:
+      - KAFKA_CFG_NODE_ID=0
+      - KAFKA_CFG_PROCESS_ROLES=controller,broker
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=0@kafka:9093
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=true
+    volumes:
+      - kafka-data:/bitnami/kafka
+    networks:
+      - quantai-network
+
+  # Prometheus监控
+  prometheus:
+    image: prom/prometheus:v2.43.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - quantai-network
+
+  # Grafana可视化
+  grafana:
+    image: grafana/grafana:9.5.2
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    networks:
+      - quantai-network
+
+  # Memory Server - Knowledge Graph Memory
+  memory-server:
+    image: mcp/memory
+    volumes:
+      - claude-memory:/app/dist
+    networks:
+      - quantai-network
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  kafka-data:
+  grafana-data:
+  claude-memory:
+
+networks:
+  quantai-network:
+    driver: bridge

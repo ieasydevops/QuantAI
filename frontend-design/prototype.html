@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantAI前端原型设计</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1890ff',
+                        success: '#52c41a',
+                        danger: '#f5222d',
+                        warning: '#fa8c16',
+                        purple: '#722ed1',
+                        dark: '#1f1f1f',
+                        'gray-medium': '#434343',
+                        'gray-light': '#f5f5f5',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+            }
+            .signal-badge {
+                @apply inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium;
+            }
+            .signal-badge-zhuan {
+                @apply bg-warning text-white;
+            }
+            .signal-badge-kong {
+                @apply bg-danger text-white;
+            }
+            .signal-badge-duo {
+                @apply bg-success text-white;
+            }
+            .nav-item {
+                @apply flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-light transition-all;
+            }
+            .nav-item.active {
+                @apply bg-primary/10 text-primary font-medium;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-light min-h-screen">
+    <!-- 顶部导航栏 -->
+    <header class="bg-white shadow-sm fixed top-0 left-0 right-0 z-50 h-16 flex items-center px-6">
+        <div class="flex items-center gap-4">
+            <div class="text-primary text-2xl font-bold">QuantAI</div>
+            <nav class="hidden md:flex items-center gap-6">
+                <a href="#dashboard" class="text-primary font-medium">仪表盘</a>
+                <a href="#timing" class="text-gray-medium hover:text-primary">择时系统</a>
+                <a href="#strategy" class="text-gray-medium hover:text-primary">策略系统</a>
+                <a href="#signal" class="text-gray-medium hover:text-primary">信号监控</a>
+                <a href="#market" class="text-gray-medium hover:text-primary">市场概览</a>
+            </nav>
+        </div>
+        <div class="ml-auto flex items-center gap-4">
+            <div class="relative">
+                <input type="text" placeholder="搜索..." class="pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            </div>
+            <div class="relative">
+                <button class="w-10 h-10 rounded-full bg-gray-light flex items-center justify-center">
+                    <i class="fa fa-bell-o text-gray-medium"></i>
+                </button>
+                <span class="absolute top-0 right-0 w-4 h-4 bg-danger rounded-full flex items-center justify-center text-white text-xs">3</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-medium">
+                    U
+                </div>
+                <span class="hidden md:inline text-gray-medium">用户</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 侧边栏 -->
+    <aside class="fixed left-0 top-16 bottom-0 w-60 bg-white shadow-sm z-40 overflow-y-auto">
+        <div class="p-4">
+            <nav class="space-y-2">
+                <a href="#dashboard" class="nav-item active">
+                    <i class="fa fa-dashboard w-5 text-center"></i>
+                    <span>仪表盘</span>
+                </a>
+                <a href="#timing" class="nav-item">
+                    <i class="fa fa-line-chart w-5 text-center"></i>
+                    <span>择时系统</span>
+                </a>
+                <a href="#strategy" class="nav-item">
+                    <i class="fa fa-sitemap w-5 text-center"></i>
+                    <span>策略系统</span>
+                </a>
+                <a href="#signal" class="nav-item">
+                    <i class="fa fa-bell w-5 text-center"></i>
+                    <span>信号监控台</span>
+                </a>
+                <a href="#market" class="nav-item">
+                    <i class="fa fa-globe w-5 text-center"></i>
+                    <span>市场概览</span>
+                </a>
+                <a href="#stock" class="nav-item">
+                    <i class="fa fa-area-chart w-5 text-center"></i>
+                    <span>个股分析</span>
+                </a>
+                <a href="#backtest" class="nav-item">
+                    <i class="fa fa-history w-5 text-center"></i>
+                    <span>回测界面</span>
+                </a>
+                <a href="#alert" class="nav-item">
+                    <i class="fa fa-exclamation-triangle w-5 text-center"></i>
+                    <span>预警管理</span>
+                </a>
+                <a href="#user" class="nav-item">
+                    <i class="fa fa-user w-5 text-center"></i>
+                    <span>用户中心</span>
+                </a>
+            </nav>
+        </div>
+        <div class="mt-8 px-4 pb-4">
+            <div class="bg-primary/5 rounded-lg p-4">
+                <h3 class="font-medium text-primary mb-2">系统状态</h3>
+                <div class="flex items-center gap-2 text-sm">
+                    <span class="w-2 h-2 bg-success rounded-full"></span>
+                    <span class="text-gray-medium">WebSocket 连接正常</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm mt-2">
+                    <span class="w-2 h-2 bg-success rounded-full"></span>
+                    <span class="text-gray-medium">数据更新时间: 2026-02-09 15:30:00</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="pt-24 pl-64 pr-6 pb-12">
+        <!-- 仪表盘页面 -->
+        <section id="dashboard" class="mb-16">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-dark">仪表盘</h1>
+                <div class="flex items-center gap-2">
+                    <button class="px-4 py-2 bg-white rounded-lg border border-gray-300 flex items-center gap-2 hover:bg-gray-light">
+                        <i class="fa fa-refresh text-gray-medium"></i>
+                        <span>刷新数据</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 顶部指标卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <!-- 上证指数 -->
+                <div class="bg-white rounded-lg p-6 shadow-sm card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-gray-medium font-medium">上证指数</h3>
+                        <span class="text-success flex items-center gap-1">
+                            <i class="fa fa-arrow-up"></i>
+                            <span>1.25%</span>
+                        </span>
+                    </div>
+                    <div class="text-3xl font-bold">3,852.17</div>
+                    <div class="mt-4 h-16">
+                        <canvas id="shIndexChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 创业板指 -->
+                <div class="bg-white rounded-lg p-6 shadow-sm card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-gray-medium font-medium">创业板指</h3>
+                        <span class="text-danger flex items-center gap-1">
+                            <i class="fa fa-arrow-down"></i>
+                            <span>0.85%</span>
+                        </span>
+                    </div>
+                    <div class="text-3xl font-bold">2,156.83</div>
+                    <div class="mt-4 h-16">
+                        <canvas id="cybIndexChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 市场情绪 -->
+                <div class="bg-white rounded-lg p-6 shadow-sm card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-gray-medium font-medium">市场情绪</h3>
+                        <span class="text-warning">75/100</span>
+                    </div>
+                    <div class="flex items-center justify-center h-20">
+                        <div class="relative w-32 h-32">
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#e6e6e6" stroke-width="10" />
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#fa8c16" stroke-width="10" stroke-dasharray="283" stroke-dashoffset="70" transform="rotate(-90 50 50)" />
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center text-2xl font-bold">75</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 连板高度 -->
+                <div class="bg-white rounded-lg p-6 shadow-sm card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-gray-medium font-medium">连板高度</h3>
+                        <span class="text-primary">5板</span>
+                    </div>
+                    <div class="text-3xl font-bold">5</div>
+                    <div class="mt-4 flex items-center gap-2">
+                        <span class="w-3 h-3 bg-success rounded-full"></span>
+                        <span class="text-success">多头市场</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 实时信号预警 -->
+            <div class="bg-warning/10 border border-warning/30 rounded-lg p-4 mb-6 flex items-start gap-3">
+                <i class="fa fa-exclamation-triangle text-warning text-xl mt-1"></i>
+                <div>
+                    <h3 class="font-medium text-dark">实时信号监控</h3>
+                    <p class="text-gray-medium">系统检测到择时信号变化，请注意风险控制</p>
+                </div>
+                <button class="ml-auto text-warning hover:text-warning/80">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+
+            <!-- 标签页 -->
+            <div class="bg-white rounded-lg shadow-sm mb-6">
+                <div class="border-b border-gray-200">
+                    <div class="flex">
+                        <button class="px-6 py-4 border-b-2 border-primary text-primary font-medium">全景概览</button>
+                        <button class="px-6 py-4 text-gray-medium hover:text-primary">择时系统</button>
+                        <button class="px-6 py-4 text-gray-medium hover:text-primary">情绪监控</button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- 大盘指数走势图 -->
+                        <div class="lg:col-span-2 bg-gray-light rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-medium text-dark">大盘指数走势</h3>
+                                <div class="flex items-center gap-2">
+                                    <button class="px-3 py-1 text-xs bg-white rounded border border-gray-300">日K</button>
+                                    <button class="px-3 py-1 text-xs bg-gray-light rounded">周K</button>
+                                    <button class="px-3 py-1 text-xs bg-gray-light rounded">月K</button>
+                                </div>
+                            </div>
+                            <div class="h-80">
+                                <canvas id="marketTrendChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 板块资金流向 -->
+                        <div class="bg-gray-light rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-medium text-dark">板块资金流向</h3>
+                                <button class="text-primary text-sm">查看全部</button>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">人工智能</span>
+                                    <span class="text-success text-sm flex items-center gap-1">
+                                        <i class="fa fa-arrow-up"></i>
+                                        <span>12.5亿</span>
+                                    </span>
+                                </div>
+                                <div class="w-full bg-gray-300 rounded-full h-2">
+                                    <div class="bg-success h-2 rounded-full" style="width: 80%"></div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">新能源</span>
+                                    <span class="text-success text-sm flex items-center gap-1">
+                                        <i class="fa fa-arrow-up"></i>
+                                        <span>8.3亿</span>
+                                    </span>
+                                </div>
+                                <div class="w-full bg-gray-300 rounded-full h-2">
+                                    <div class="bg-success h-2 rounded-full" style="width: 65%"></div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">医药</span>
+                                    <span class="text-danger text-sm flex items-center gap-1">
+                                        <i class="fa fa-arrow-down"></i>
+                                        <span>5.2亿</span>
+                                    </span>
+                                </div>
+                                <div class="w-full bg-gray-300 rounded-full h-2">
+                                    <div class="bg-danger h-2 rounded-full" style="width: 45%"></div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">银行</span>
+                                    <span class="text-danger text-sm flex items-center gap-1">
+                                        <i class="fa fa-arrow-down"></i>
+                                        <span>3.8亿</span>
+                                    </span>
+                                </div>
+                                <div class="w-full bg-gray-300 rounded-full h-2">
+                                    <div class="bg-danger h-2 rounded-full" style="width: 35%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 信号监控 -->
+                    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- 择时信号 -->
+                        <div class="bg-gray-light rounded-lg p-4">
+                            <h3 class="font-medium text-dark mb-4">择时信号监控</h3>
+                            <div class="space-y-4">
+                                <div class="bg-white rounded-lg p-4 border-l-4 border-warning">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <h4 class="font-medium">转信号</h4>
+                                            <p class="text-sm text-gray-medium">上证指数 - 2026-02-09 09:30:15</p>
+                                        </div>
+                                        <div class="signal-badge signal-badge-zhuan">转</div>
+                                    </div>
+                                    <p class="text-sm text-gray-medium mt-2">5日内第2次出现"转"信号，警惕方向转变</p>
+                                </div>
+                                <div class="bg-white rounded-lg p-4 border-l-4 border-success">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <h4 class="font-medium">多信号</h4>
+                                            <p class="text-sm text-gray-medium">深证成指 - 2026-02-09 10:15:30</p>
+                                        </div>
+                                        <div class="signal-badge signal-badge-duo">多</div>
+                                    </div>
+                                    <p class="text-sm text-gray-medium mt-2">指数处于多头环境，量能充足</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 情绪信号 -->
+                        <div class="bg-gray-light rounded-lg p-4">
+                            <h3 class="font-medium text-dark mb-4">情绪信号监控</h3>
+                            <div class="space-y-4">
+                                <div class="bg-white rounded-lg p-4">
+                                    <h4 class="font-medium mb-2">情绪研判一号</h4>
+                                    <div class="h-24">
+                                        <canvas id="emotionChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-lg p-4">
+                                    <h4 class="font-medium mb-2">情绪研判二号（连板监控）</h4>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-gray-medium">连板高度</span>
+                                        <span class="font-medium">5板</span>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-2">
+                                        <span class="text-gray-medium">连板家数</span>
+                                        <span class="font-medium">12家</span>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-2">
+                                        <span class="text-gray-medium">炸板率</span>
+                                        <span class="font-medium">25%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 择时系统页面 -->
+        <section id="timing" class="mb-16">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-dark">择时系统</h1>
+                <p class="text-gray-medium">解决股票交易最核心的问题：什么时间可以做，什么时间不能做</p>
+            </div>
+
+            <!-- 标签页 -->
+            <div class="bg-white rounded-lg shadow-sm mb-6">
+                <div class="border-b border-gray-200">
+                    <div class="flex">
+                        <button class="px-6 py-4 border-b-2 border-primary text-primary font-medium">指数择时</button>
+                        <button class="px-6 py-4 text-gray-medium hover:text-primary">情绪择时</button>
+                        <button class="px-6 py-4 text-gray-medium hover:text-primary">主线择时</button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- 左侧信号分析 -->
+                        <div class="lg:col-span-1 space-y-6">
+                            <!-- 当前信号 -->
+                            <div class="bg-gray-light rounded-lg p-4">
+                                <h3 class="font-medium text-dark mb-4">当前信号</h3>
+                                <div class="bg-white rounded-lg p-4 text-center">
+                                    <div class="text-4xl font-bold text-success mb-2">多</div>
+                                    <div class="text-gray-medium mb-4">置信度: 85%</div>
+                                    <p class="text-sm text-gray-medium">指数处于多头环境，量能充足</p>
+                                </div>
+                            </div>
+
+                            <!-- 近期信号历史 -->
+                            <div class="bg-gray-light rounded-lg p-4">
+                                <h3 class="font-medium text-dark mb-4">近期信号历史</h3>
+                                <div class="space-y-4">
+                                    <div class="bg-white rounded-lg p-3 flex items-start gap-3">
+                                        <div class="signal-badge signal-badge-kong mt-1">空</div>
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <h4 class="font-medium">下跌风险信号</h4>
+                                                <span class="text-xs text-gray-medium">09:30</span>
+                                            </div>
+                                            <p class="text-sm text-gray-medium mt-1">量能萎缩，主线负反馈</p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white rounded-lg p-3 flex items-start gap-3">
+                                        <div class="signal-badge signal-badge-zhuan mt-1">转</div>
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <h4 class="font-medium">指数择时信号</h4>
+                                                <span class="text-xs text-gray-medium">昨天 14:30</span>
+                                            </div>
+                                            <p class="text-sm text-gray-medium mt-1">市场方向可能转变</p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white rounded-lg p-3 flex items-start gap-3">
+                                        <div class="signal-badge signal-badge-duo mt-1">多</div>
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <h4 class="font-medium">主升浪信号</h4>
+                                                <span class="text-xs text-gray-medium">前天 10:15</span>
+                                            </div>
+                                            <p class="text-sm text-gray-medium mt-1">主升浪开始确认</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 信号规则 -->
+                            <div class="bg-gray-light rounded-lg p-4">
+                                <h3 class="font-medium text-dark mb-4">信号规则</h3>
+                                <ul class="space-y-2 text-sm text-gray-medium">
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa fa-check-circle text-success mt-1"></i>
+                                        <span>5个交易日内"转"或"空"信号≥3次 → 警惕方向转变</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa fa-check-circle text-success mt-1"></i>
+                                        <span>"转"+"空"合计达到3次 → 高风险区域</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa fa-check-circle text-success mt-1"></i>
+                                        <span>连续2个"多"信号 → 主升浪确认</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 右侧K线图 -->
+                        <div class="lg:col-span-2">
+                            <div class="bg-gray-light rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-medium text-dark">指数K线图</h3>
+                                    <div class="flex items-center gap-2">
+                                        <select class="px-3 py-1 bg-white rounded border border-gray-300 text-sm">
+                                            <option>上证指数</option>
+                                            <option>深证成指</option>
+                                            <option>创业板指</option>
+                                            <option>科创板</option>
+                                        </select>
+                                        <div class="flex items-center gap-1">
+                                            <button class="px-3 py-1 text-xs bg-white rounded border border-gray-300">MA</button>
+                                            <button class="px-3 py-1 text-xs bg-gray-light rounded">MACD</button>
+                                            <button class="px-3 py-1 text-xs bg-gray-light rounded">KDJ</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="h-96">
+                                    <canvas id="klineChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 信号时间线 -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="font-medium text-dark mb-4">信号时间线</h3>
+                <div class="space-y-6">
+                    <div class="flex gap-4">
+                        <div class="relative">
+                            <div class="w-8 h-8 rounded-full bg-warning flex items-center justify-center text-white">
+                                <i class="fa fa-circle-o"></i>
+                            </div>
+                            <div class="absolute top-8 bottom-0 left-4 w-0.5 bg-gray-200"></div>
+                        </div>
+                        <div class="bg-gray-light rounded-lg p-4 flex-1">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-medium">转信号</h4>
+                                    <span class="text-xs text-gray-medium">09:25:01</span>
+                                </div>
+                                <span class="text-xs text-gray-medium">上证指数</span>
+                            </div>
+                            <p class="text-sm text-gray-medium mt-2">短线情绪研判二号在9:25:01出现"变"字信号，表明当天可能有连板机会</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="relative">
+                            <div class="w-8 h-8 rounded-full bg-danger flex items-center justify-center text-white">
+                                <i class="fa fa-arrow-down"></i>
+                            </div>
+                            <div class="absolute top-8 bottom-0 left-4 w-0.5 bg-gray-200"></div>
+                        </div>
+                        <div class="bg-gray-light rounded-lg p-4 flex-1">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-medium">空信号</h4>
+                                    <span class="text-xs text-gray-medium">09:30:15</span>
+                                </div>
+                                <span class="text-xs text-gray-medium">创业板指</span>
+                            </div>
+                            <p class="text-sm text-gray-medium mt-2">量能萎缩，主线负反馈，出现"空"信号</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="relative">
+                            <div class="w-8 h-8 rounded-full bg-success flex items-center justify-center text-white">
+                                <i class="fa fa-arrow-up"></i>
+                            </div>
+                        </div>
+                        <div class="bg-gray-light rounded-lg p-4 flex-1">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-medium">多信号</h4>
+                                    <span class="text-xs text-gray-medium">10:15:30</span>
+                                </div>
+                                <span class="text-xs text-gray-medium">深证成指</span>
+                            </div>
+                            <p class="text-sm text-gray-medium mt-2">指数处于多头环境，量能充足，出现"多"信号</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 策略系统页面 -->
+        <section id="strategy" class="mb-16">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-dark">投资模式系统</h1>
+                <p class="text-gray-medium">根据市场环境和风险偏好，选择适合的投资模式</p>
+            </div>
+
+            <!-- 策略类型选择 -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <h3 class="font-medium text-dark mb-4">选择策略类型</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="border border-primary rounded-lg p-4 bg-primary/5 cursor-pointer">
+                        <h4 class="font-medium text-primary mb-2">稳健型</h4>
+                        <p class="text-sm text-gray-medium">适合机构投资者，低风险</p>
+                    </div>
+                    <div class="border border-gray-300 rounded-lg p-4 hover:border-primary/50 hover:bg-primary/5 cursor-pointer">
+                        <h4 class="font-medium text-dark mb-2">平衡型</h4>
+                        <p class="text-sm text-gray-medium">风险收益平衡</p>
+                    </div>
+                    <div class="border border-gray-300 rounded-lg p-4 hover:border-primary/50 hover:bg-primary/5 cursor-pointer">
+                        <h4 class="font-medium text-dark mb-2">进取型</h4>
+                        <p class="text-sm text-gray-medium">适合风险偏好投资者</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 标签页 -->
+            <div class="bg-white rounded-lg shadow-sm mb-6">
+                <div class="border-b border-gray-200">
+                    <div class="flex">
+                        <button class="px-6 py-4 border-b-2 border-primary text-primary font-medium">ETF模式</button>
+                        <button class="px-6 py-4 text-gray-medium hover:text-primary">个股模式</button>
+                        <button class="px-6 py-4 text-gray-medium hover:text-primary">自定义策略</button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- ETF组合表现 -->
+                        <div class="lg:col-span-2">
+                            <div class="bg-gray-light rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-medium text-dark">ETF组合表现</h3>
+                                    <div class="flex items-center gap-2">
+                                        <label class="flex items-center gap-2 cursor-pointer">
+                                            <input type="checkbox" checked class="rounded text-primary focus:ring-primary/50">
+                                            <span class="text-sm">自动交易</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="h-64">
+                                    <canvas id="etfChart"></canvas>
+                                </div>
+                                <div class="mt-4 flex items-center justify-between">
+                                    <div class="flex items-center gap-4">
+                                        <div>
+                                            <span class="text-sm text-gray-medium">风险等级</span>
+                                            <div class="flex items-center gap-2 mt-1">
+                                                <input type="range" min="1" max="5" value="3" class="w-40">
+                                                <span class="text-sm">中风险</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 flex items-center gap-1">
+                                            <i class="fa fa-line-chart"></i>
+                                            <span>一键配置</span>
+                                        </button>
+                                        <button class="px-4 py-2 bg-white rounded-lg border border-gray-300 hover:bg-gray-light">回测策略</button>
+                                        <button class="px-4 py-2 bg-white rounded-lg border border-danger text-danger hover:bg-danger/5">清仓</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ETF推荐列表 -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-gray-light rounded-lg p-4">
+                                <h3 class="font-medium text-dark mb-4">ETF推荐列表</h3>
+                                <div class="space-y-4">
+                                    <div class="bg-white rounded-lg p-3">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <h4 class="font-medium">沪深300ETF</h4>
+                                                <div class="text-sm text-gray-medium">510300</div>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="font-medium">3.85</div>
+                                                <div class="text-sm text-success">+1.25%</div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 flex items-center justify-between">
+                                            <span class="text-sm text-gray-medium">信号</span>
+                                            <span class="text-xs px-2 py-1 bg-success/10 text-success rounded">买入 (85%)</span>
+                                        </div>
+                                        <div class="mt-2 flex items-center justify-between">
+                                            <span class="text-sm text-gray-medium">建议仓位</span>
+                                            <span class="font-medium">30%</span>
+                                        </div>
+                                        <button class="mt-3 w-full py-2 bg-primary/10 text-primary rounded-lg text-sm hover:bg-primary/20">一键跟单</button>
+                                    </div>
+                                    <div class="bg-white rounded-lg p-3">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <h4 class="font-medium">中证500ETF</h4>
+                                                <div class="text-sm text-gray-medium">510500</div>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="font-medium">5.92</div>
+                                                <div class="text-sm text-success">+0.85%</div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 flex items-center justify-between">
+                                            <span class="text-sm text-gray-medium">信号</span>
+                                            <span class="text-xs px-2 py-1 bg-gray-100 text-gray-medium rounded">持有 (72%)</span>
+                                        </div>
+                                        <div class="mt-2 flex items-center justify-between">
+                                            <span class="text-sm text-gray-medium">建议仓位</span>
+                                            <span class="font-medium">20%</span>
+                                        </div>
+                                        <button class="mt-3 w-full py-2 bg-primary/10 text-primary rounded-lg text-sm hover:bg-primary/20">一键跟单</button>
+                                    </div>
+                                    <div class="bg-white rounded-lg p-3">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <h4 class="font-medium">券商ETF</h4>
+                                                <div class="text-sm text-gray-medium">512000</div>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="font-medium">0.88</div>
+                                                <div class="text-sm text-success">+2.33%</div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 flex items-center justify-between">
+                                            <span class="text-sm text-gray-medium">信号</span>
+                                            <span class="text-xs px-2 py-1 bg-success/10 text-success rounded">买入 (91%)</span>
+                                        </div>
+                                        <div class="mt-2 flex items-center justify-between">
+                                            <span class="text-sm text-gray-medium">建议仓位</span>
+                                            <span class="font-medium">15%</span>
+                                        </div>
+                                        <button class="mt-3 w-full py-2 bg-primary/10 text-primary rounded-lg text-sm hover:bg-primary/20">一键跟单</button>
+                                    </div>
+                                </div>
+                                <div class="mt-4 bg-white rounded-lg p-3">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-gray-medium">总仓位</span>
+                                        <span class="font-medium">65%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-2">
+                                        <span class="text-sm text-gray-medium">预期年化</span>
+                                        <span class="font-medium text-success">+18.5%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-2">
+                                        <span class="text-sm text-gray-medium">最大回撤</span>
+                                        <span class="font-medium text-danger">-8.2%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 信号监控台页面 -->
+        <section id="signal" class="mb-16">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-dark">信号监控台</h1>
+                <p class="text-gray-medium">实时监控各类择时、情绪、主线信号</p>
+            </div>
+
+            <!-- 过滤条件 -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <input type="text" placeholder="搜索标的或描述..." class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                        <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    <div>
+                        <select class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                            <option>全部信号类型</option>
+                            <option>转信号</option>
+                            <option>空信号</option>
+                            <option>多信号</option>
+                            <option>起信号</option>
+                            <option>变信号</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                            <option>全部优先级</option>
+                            <option>高优先级</option>
+                            <option>中优先级</option>
+                            <option>低优先级</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <button class="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 flex items-center justify-center gap-1">
+                            <i class="fa fa-filter"></i>
+                            <span>筛选</span>
+                        </button>
+                        <button class="px-4 py-2 bg-white rounded-lg border border-gray-300 hover:bg-gray-light">重置</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 信号统计 -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white rounded-lg shadow-sm p-4">
+                    <div class="text-gray-medium text-sm mb-2">今日信号总数</div>
+                    <div class="text-2xl font-bold text-primary">12</div>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm p-4">
+                    <div class="text-gray-medium text-sm mb-2">高优先级信号</div>
+                    <div class="text-2xl font-bold text-danger">3</div>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm p-4">
+                    <div class="text-gray-medium text-sm mb-2">平均置信度</div>
+                    <div class="text-2xl font-bold text-success">82%</div>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm p-4">
+                    <div class="text-gray-medium text-sm mb-2">有效信号</div>
+                    <div class="text-2xl font-bold text-warning">8</div>
+                </div>
+            </div>
+
+            <!-- 信号列表 -->
+            <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-light">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">时间</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">信号类型</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">标的</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">描述</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">置信度</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">优先级</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">状态</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-dark">09:25:01</div>
+                                    <div class="text-xs text-gray-medium">2026-02-09</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-warning/20 text-warning">起</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-dark">昨日涨停指数</div>
+                                    <div class="text-xs text-gray-medium">连板机会信号</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-medium line-clamp-2">短线情绪研判二号在9:25:01出现"起"字信号，表明当天可能有连板机会</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-success" style="width: 88%"></div>
+                                    </div>
+                                    <div class="text-xs text-gray-medium mt-1">88%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-danger/20 text-danger">高</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        有效
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-medium">
+                                    <a href="#" class="text-primary hover:text-primary/80 mr-3">详情</a>
+                                    <a href="#" class="text-primary hover:text-primary/80">设置预警</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-dark">09:30:15</div>
+                                    <div class="text-xs text-gray-medium">2026-02-09</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-warning/20 text-warning">转</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-dark">上证指数</div>
+                                    <div class="text-xs text-gray-medium">指数择时信号</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-medium line-clamp-2">5日内第2次出现"转"信号，警惕方向转变</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-success" style="width: 75%"></div>
+                                    </div>
+                                    <div class="text-xs text-gray-medium mt-1">75%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-warning/20 text-warning">中</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        有效
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-medium">
+                                    <a href="#" class="text-primary hover:text-primary/80 mr-3">详情</a>
+                                    <a href="#" class="text-primary hover:text-primary/80">设置预警</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-dark">10:15:30</div>
+                                    <div class="text-xs text-gray-medium">2026-02-09</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-danger/20 text-danger">空</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-dark">创业板指</div>
+                                    <div class="text-xs text-gray-medium">下跌风险信号</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-medium line-clamp-2">量能萎缩，主线负反馈，出现"空"信号</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-success" style="width: 82%"></div>
+                                    </div>
+                                    <div class="text-xs text-gray-medium mt-1">82%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-danger/20 text-danger">高</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        有效
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-medium">
+                                    <a href="#" class="text-primary hover:text-primary/80 mr-3">详情</a>
+                                    <a href="#" class="text-primary hover:text-primary/80">设置预警</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+                    <div class="text-sm text-gray-medium">显示 1-3 条，共 12 条</div>
+                    <div class="flex items-center gap-2">
+                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm text-gray-medium hover:bg-gray-light disabled:opacity-50" disabled>
+                            上一页
+                        </button>
+                        <button class="px-3 py-1 border border-primary bg-primary text-white rounded-md text-sm">1</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm text-gray-medium hover:bg-gray-light">2</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm text-gray-medium hover:bg-gray-light">3</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm text-gray-medium hover:bg-gray-light">4</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm text-gray-medium hover:bg-gray-light">
+                            下一页
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 市场概览页面 -->
+        <section id="market" class="mb-16">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-dark">市场概览</h1>
+                <p class="text-gray-medium">全面了解市场动态，把握板块轮动机会</p>
+            </div>
+
+            <!-- 市场概览卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white rounded-lg shadow-sm p-6 card-hover">
+                    <h3 class="text-gray-medium font-medium mb-4">主要指数</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">上证指数</span>
+                            <div class="text-right">
+                                <div class="font-medium">3,852.17</div>
+                                <div class="text-xs text-success">+1.25%</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">深证成指</span>
+                            <div class="text-right">
+                                <div class="font-medium">12,685.32</div>
+                                <div class="text-xs text-success">+0.58%</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">创业板指</span>
+                            <div class="text-right">
+                                <div class="font-medium">2,156.83</div>
+                                <div class="text-xs text-danger">-0.85%</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">科创50</span>
+                            <div class="text-right">
+                                <div class="font-medium">1,128.45</div>
+                                <div class="text-xs text-success">+0.32%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm p-6 card-hover">
+                    <h3 class="text-gray-medium font-medium mb-4">市场概况</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">上涨家数</span>
+                            <span class="font-medium">2,156</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">下跌家数</span>
+                            <span class="font-medium">1,234</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">涨停家数</span>
+                            <span class="font-medium">45</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">跌停家数</span>
+                            <span class="font-medium">8</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">成交额</span>
+                            <span class="font-medium">1.25万亿</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm p-6 card-hover">
+                    <h3 class="text-gray-medium font-medium mb-4">市场热点</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 bg-success rounded-full"></span>
+                            <span class="text-sm">人工智能</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 bg-success rounded-full"></span>
+                            <span class="text-sm">新能源</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 bg-success rounded-full"></span>
+                            <span class="text-sm">半导体</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 bg-danger rounded-full"></span>
+                            <span class="text-sm">银行</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 bg-danger rounded-full"></span>
+                            <span class="text-sm">地产</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 板块分析 -->
+            <div class="bg-white rounded-lg shadow-sm mb-6">
+                <div class="border-b border-gray-200">
+                    <div class="flex">
+                        <button class="px-6 py-4 border-b-2 border-primary text-primary font-medium">板块涨跌榜</button>
+                        <button class="px-6 py-4 text-gray-medium hover:text-primary">资金流向</button>
+                        <button class="px-6 py-4 text-gray-medium hover:text-primary">热点追踪</button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- 涨幅榜 -->
+                        <div>
+                            <h3 class="font-medium text-dark mb-4">涨幅榜</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-gray-light rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary font-medium">1</span>
+                                        <div>
+                                            <div class="text-sm font-medium">人工智能</div>
+                                            <div class="text-xs text-gray-medium">+5.25%</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-success text-sm">+5.25%</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-light rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary font-medium">2</span>
+                                        <div>
+                                            <div class="text-sm font-medium">半导体</div>
+                                            <div class="text-xs text-gray-medium">+3.85%</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-success text-sm">+3.85%</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-light rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary font-medium">3</span>
+                                        <div>
+                                            <div class="text-sm font-medium">新能源</div>
+                                            <div class="text-xs text-gray-medium">+2.65%</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-success text-sm">+2.65%</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-light rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-gray-medium font-medium">4</span>
+                                        <div>
+                                            <div class="text-sm font-medium">医药</div>
+                                            <div class="text-xs text-gray-medium">+1.85%</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-success text-sm">+1.85%</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-light rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-gray-medium font-medium">5</span>
+                                        <div>
+                                            <div class="text-sm font-medium">消费</div>
+                                            <div class="text-xs text-gray-medium">+1.25%</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-success text-sm">+1.25%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 跌幅榜 -->
+                        <div>
+                            <h3 class="font-medium text-dark mb-4">跌幅榜</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-gray-light rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-danger/10 flex items-center justify-center text-danger font-medium">1</span>
+                                        <div>
+                                            <div class="text-sm font-medium">银行</div>
+                                            <div class="text-xs text-gray-medium">-2.85%</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-danger text-sm">-2.85%</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-light rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-danger/10 flex items-center justify-center text-danger font-medium">2</span>
+                                        <div>
+                                            <div class="text-sm font-medium">地产</div>
+                                            <div class="text-xs text-gray-medium">-2.15%</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-danger text-sm">-2.15%</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-light rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-danger/10 flex items-center justify-center text-danger font-medium">3</span>
+                                        <div>
+                                            <div class="text-sm font-medium">煤炭</div>
+                                            <div class="text-xs text-gray-medium">-1.85%</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-danger text-sm">-1.85%</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-light rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-gray-medium font-medium">4</span>
+                                        <div>
+                                            <div class="text-sm font-medium">钢铁</div>
+                                            <div class="text-xs text-gray-medium">-1.25%</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-danger text-sm">-1.25%</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-light rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-gray-medium font-medium">5</span>
+                                        <div>
+                                            <div class="text-sm font-medium">石油</div>
+                                            <div class="text-xs text-gray-medium">-0.85%</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-danger text-sm">-0.85%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 个股异动 -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="font-medium text-dark mb-4">个股异动</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-light">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">股票</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">最新价</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">涨跌幅</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">成交量</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">换手率</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">所属板块</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-dark">科大讯飞</div>
+                                    <div class="text-xs text-gray-medium">002230</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium">85.25</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-success">+10.00%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2.56亿</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">12.5%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-medium">人工智能</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                    <a href="#" class="text-primary hover:text-primary/80">详情</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-dark">比亚迪</div>
+                                    <div class="text-xs text-gray-medium">002594</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium">256.80</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-success">+8.50%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">1.25亿</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">5.8%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-medium">新能源</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                    <a href="#" class="text-primary hover:text-primary/80">详情</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-dark">贵州茅台</div>
+                                    <div class="text-xs text-gray-medium">600519</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium">1,856.00</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-danger">-2.15%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">0.25亿</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">0.5%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-medium">白酒</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                    <a href="#" class="text-primary hover:text-primary/80">详情</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-dark">招商银行</div>
+                                    <div class="text-xs text-gray-medium">600036</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium">32.56</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-danger">-3.25%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">1.85亿</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2.8%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-medium">银行</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                    <a href="#" class="text-primary hover:text-primary/80">详情</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-dark">宁德时代</div>
+                                    <div class="text-xs text-gray-medium">300750</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium">285.60</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-success">+5.25%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">1.56亿</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">4.2%</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-medium">新能源</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                    <a href="#" class="text-primary hover:text-primary/80">详情</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 个股分析页面 -->
+        <section id="stock" class="mb-16">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-dark">个股分析</h1>
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <input type="text" placeholder="输入股票代码或名称..." class="pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                        <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90">搜索</button>
+                </div>
+            </div>
+
+            <!-- 股票信息卡片 -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <h2 class="text-xl font-bold">科大讯飞</h2>
+                            <span class="text-gray-medium">002230</span>
+                            <span class="px-2 py-1 text-xs rounded-full bg-primary/10 text-primary">人工智能</span>
+                        </div>
+                        <p class="text-gray-medium mt-2">语音识别、人工智能领军企业</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-3xl font-bold">85.25</div>
+                        <div class="flex items-center gap-2 justify-end mt-1">
+                            <span class="text-success text-lg">+7.75</span>
+                            <span class="text-success">+10.00%</span>
+                        </div>
+                        <div class="flex items-center gap-4 mt-2 text-sm text-gray-medium">
+                            <span>最高: 85.25</span>
+                            <span>最低: 78.50</span>
+                            <span>成交量: 2.56亿</span>
+                            <span>成交额: 218.3亿</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- K线图和分析 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- K线图 -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-medium text-dark">K线图</h3>
+                            <div class="flex items-center gap-2">
+                                <button class="px-3 py-1 text-xs bg-primary text-white rounded">日K</button>
+                                <button class="px-3 py-1 text-xs bg-gray-light rounded">周K</button>
+                                <button class="px-3 py-1 text-xs bg-gray-light rounded">月K</button>
+                                <button class="px-3 py-1 text-xs bg-gray-light rounded">分时</button>
+                            </div>
+                        </div>
+                        <div class="h-96">
+                            <canvas id="stockKlineChart"></canvas>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <button class="px-3 py-1 text-xs bg-gray-light rounded flex items-center gap-1">
+                                    <i class="fa fa-line-chart"></i>
+                                    <span>MA</span>
+                                </button>
+                                <button class="px-3 py-1 text-xs bg-gray-light rounded flex items-center gap-1">
+                                    <i class="fa fa-area-chart"></i>
+                                    <span>MACD</span>
+                                </button>
+                                <button class="px-3 py-1 text-xs bg-gray-light rounded flex items-center gap-1">
+                                    <i class="fa fa-bar-chart"></i>
+                                    <span>KDJ</span>
+                                </button>
+                                <button class="px-3 py-1 text-xs bg-gray-light rounded flex items-center gap-1">
+                                    <i class="fa fa-signal"></i>
+                                    <span>RSI</span>
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button class="px-3 py-1 text-xs bg-gray-light rounded">
+                                    <i class="fa fa-search-plus"></i>
+                                </button>
+                                <button class="px-3 py-1 text-xs bg-gray-light rounded">
+                                    <i class="fa fa-search-minus"></i>
+                                </button>
+                                <button class="px-3 py-1 text-xs bg-gray-light rounded">
+                                    <i class="fa fa-refresh"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 技术分析 -->
+                <div class="lg:col-span-1">
+                    <div class="space-y-6">
+                        <!-- AI模式识别 -->
+                        <div class="bg-white rounded-lg shadow-sm p-6">
+                            <h3 class="font-medium text-dark mb-4">AI模式识别</h3>
+                            <div class="space-y-4">
+                                <div class="bg-gray-light rounded-lg p-4">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-medium">上升趋势</h4>
+                                        <span class="text-success">95%</span>
+                                    </div>
+                                    <div class="mt-2 w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-success" style="width: 95%"></div>
+                                    </div>
+                                    <p class="text-sm text-gray-medium mt-2">股票处于明显的上升趋势中，量价配合良好</p>
+                                </div>
+                                <div class="bg-gray-light rounded-lg p-4">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-medium">突破形态</h4>
+                                        <span class="text-success">88%</span>
+                                    </div>
+                                    <div class="mt-2 w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-success" style="width: 88%"></div>
+                                    </div>
+                                    <p class="text-sm text-gray-medium mt-2">股票突破了前期阻力位，有望开启新的上涨行情</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 买卖点提示 -->
+                        <div class="bg-white rounded-lg shadow-sm p-6">
+                            <h3 class="font-medium text-dark mb-4">买卖点提示</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-8 h-8 rounded-full bg-success flex items-center justify-center text-white">
+                                        <i class="fa fa-arrow-up"></i>
+                                    </span>
+                                    <div>
+                                        <div class="text-sm font-medium">买入信号</div>
+                                        <div class="text-xs text-gray-medium">2026-02-09 09:30</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="w-8 h-8 rounded-full bg-warning flex items-center justify-center text-white">
+                                        <i class="fa fa-circle-o"></i>
+                                    </span>
+                                    <div>
+                                        <div class="text-sm font-medium">持有信号</div>
+                                        <div class="text-xs text-gray-medium">2026-02-08 14:30</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="w-8 h-8 rounded-full bg-warning flex items-center justify-center text-white">
+                                        <i class="fa fa-circle-o"></i>
+                                    </span>
+                                    <div>
+                                        <div class="text-sm font-medium">持有信号</div>
+                                        <div class="text-xs text-gray-medium">2026-02-07 10:15</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 资金流向和相关分析 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 资金流向 -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="font-medium text-dark mb-4">资金流向</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-medium">主力资金</span>
+                            <span class="text-success font-medium">+12.5亿</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-medium">超大单</span>
+                            <span class="text-success font-medium">+8.2亿</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-medium">大单</span>
+                            <span class="text-success font-medium">+4.3亿</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-medium">中单</span>
+                            <span class="text-danger font-medium">-1.2亿</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-medium">小单</span>
+                            <span class="text-danger font-medium">-0.8亿</span>
+                        </div>
+                        <div class="mt-4 h-48">
+                            <canvas id="fundFlowChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <!-- 相关新闻 -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="font-medium text-dark mb-4">相关新闻</h3>
+                    <div class="space-y-4">
+                        <div class="p-3 bg-gray-light rounded-lg hover:bg-gray-100 cursor-pointer">
+                            <h4 class="font-medium">科大讯飞发布新一代语音识别模型，准确率提升30%</h4>
+                            <p class="text-sm text-gray-medium mt-1">2026-02-09 10:30</p>
+                        </div>
+                        <div class="p-3 bg-gray-light rounded-lg hover:bg-gray-100 cursor-pointer">
+                            <h4 class="font-medium">人工智能板块持续走强，科大讯飞涨停</h4>
+                            <p class="text-sm text-gray-medium mt-1">2026-02-09 09:45</p>
+                        </div>
+                        <div class="p-3 bg-gray-light rounded-lg hover:bg-gray-100 cursor-pointer">
+                            <h4 class="font-medium">机构看好人工智能赛道，科大讯飞获多家券商推荐</h4>
+                            <p class="text-sm text-gray-medium mt-1">2026-02-08 16:30</p>
+                        </div>
+                        <div class="p-3 bg-gray-light rounded-lg hover:bg-gray-100 cursor-pointer">
+                            <h4 class="font-medium">科大讯飞：2025年净利润同比增长52.3%</h4>
+                            <p class="text-sm text-gray-medium mt-1">2026-02-08 14:00</p>
+                        </div>
+                        <div class="p-3 bg-gray-light rounded-lg hover:bg-gray-100 cursor-pointer">
+                            <h4 class="font-medium">人工智能产业发展规划发布，行业迎来政策红利</h4>
+                            <p class="text-sm text-gray-medium mt-1">2026-02-07 18:30</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 回测界面 -->
+        <section id="backtest" class="mb-16">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-dark">策略回测</h1>
+                <p class="text-gray-medium">评估策略性能，优化交易参数</p>
+            </div>
+
+            <!-- 回测配置 -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <h3 class="font-medium text-dark mb-4">回测配置</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm text-gray-medium mb-2">策略选择</label>
+                        <select class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                            <option>均线交叉策略</option>
+                            <option>MACD金叉死叉策略</option>
+                            <option>KDJ超买超卖策略</option>
+                            <option>RSI反转策略</option>
+                            <option>自定义策略</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-medium mb-2">时间范围</label>
+                        <div class="flex items-center gap-2">
+                            <input type="date" value="2025-01-01" class="flex-1 px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                            <span>至</span>
+                            <input type="date" value="2026-01-01" class="flex-1 px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-medium mb-2">初始资金</label>
+                        <input type="number" value="100000" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-medium mb-2">手续费</label>
+                        <input type="number" value="0.0003" step="0.0001" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 flex items-center gap-1">
+                        <i class="fa fa-play"></i>
+                        <span>开始回测</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 回测结果 -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <h3 class="font-medium text-dark mb-4">回测结果</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="p-4 bg-gray-light rounded-lg">
+                        <div class="text-sm text-gray-medium mb-2">总收益率</div>
+                        <div class="text-2xl font-bold text-success">+45.25%</div>
+                    </div>
+                    <div class="p-4 bg-gray-light rounded-lg">
+                        <div class="text-sm text-gray-medium mb-2">年化收益率</div>
+                        <div class="text-2xl font-bold text-success">+45.25%</div>
+                    </div>
+                    <div class="p-4 bg-gray-light rounded-lg">
+                        <div class="text-sm text-gray-medium mb-2">最大回撤</div>
+                        <div class="text-2xl font-bold text-danger">-12.5%</div>
+                    </div>
+                    <div class="p-4 bg-gray-light rounded-lg">
+                        <div class="text-sm text-gray-medium mb-2">夏普比率</div>
+                        <div class="text-2xl font-bold text-primary">2.85</div>
+                    </div>
+                </div>
+                <div class="h-80">
+                    <canvas id="backtestResultChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 交易明细 -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="font-medium text-dark mb-4">交易明细</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-light">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">日期</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">类型</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">价格</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">数量</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">金额</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">手续费</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">持仓</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2025-01-05</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-success/20 text-success">买入</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">45.25</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2000</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">90,500</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">27.15</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2000</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2025-03-15</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-danger/20 text-danger">卖出</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">58.75</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2000</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">117,500</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">35.25</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">0</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2025-06-20</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-success/20 text-success">买入</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">62.50</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2000</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">125,000</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">37.50</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2000</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2025-12-30</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-danger/20 text-danger">卖出</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">78.50</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2000</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">157,000</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">47.10</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">0</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 预警管理页面 -->
+        <section id="alert" class="mb-16">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-dark">预警管理</h1>
+                <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 flex items-center gap-1">
+                    <i class="fa fa-plus"></i>
+                    <span>添加预警</span>
+                </button>
+            </div>
+
+            <!-- 预警列表 -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <h3 class="font-medium text-dark mb-4">预警列表</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-light">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">预警名称</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">预警类型</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">预警条件</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">通知方式</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">状态</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">创建时间</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-medium uppercase tracking-wider">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium">科大讯飞突破预警</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-primary/10 text-primary">价格突破</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">价格 > 80.00</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">站内信, 邮件</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-success/20 text-success">启用</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2026-02-08</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                    <a href="#" class="text-primary hover:text-primary/80 mr-3">编辑</a>
+                                    <a href="#" class="text-danger hover:text-danger/80">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium">上证指数转信号预警</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-warning/10 text-warning">信号预警</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">转信号出现</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">站内信, 邮件, 企业微信</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-success/20 text-success">启用</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2026-02-07</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                    <a href="#" class="text-primary hover:text-primary/80 mr-3">编辑</a>
+                                    <a href="#" class="text-danger hover:text-danger/80">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium">市场情绪预警</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-danger/10 text-danger">情绪预警</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">情绪指数 < 30</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">站内信</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-gray-200 text-gray-medium">禁用</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm">2026-02-06</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                    <a href="#" class="text-primary hover:text-primary/80 mr-3">编辑</a>
+                                    <a href="#" class="text-danger hover:text-danger/80">删除</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 预警历史 -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="font-medium text-dark mb-4">预警历史</h3>
+                <div class="space-y-4">
+                    <div class="p-4 bg-gray-light rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-success flex items-center justify-center text-white">
+                                    <i class="fa fa-bell"></i>
+                                </span>
+                                <div>
+                                    <h4 class="font-medium">科大讯飞突破预警</h4>
+                                    <p class="text-sm text-gray-medium">价格突破80.00，当前价格85.25</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm text-gray-medium">2026-02-09 10:30:00</div>
+                                <div class="text-xs text-success mt-1">已触发</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-light rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-warning flex items-center justify-center text-white">
+                                    <i class="fa fa-bell"></i>
+                                </span>
+                                <div>
+                                    <h4 class="font-medium">上证指数转信号预警</h4>
+                                    <p class="text-sm text-gray-medium">上证指数出现转信号</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm text-gray-medium">2026-02-09 09:30:15</div>
+                                <div class="text-xs text-success mt-1">已触发</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 用户中心页面 -->
+        <section id="user" class="mb-16">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-dark">用户中心</h1>
+            </div>
+
+            <!-- 用户信息 -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <h3 class="font-medium text-dark mb-4">个人信息</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="flex items-center gap-6">
+                        <div class="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center text-primary text-4xl font-bold">
+                            U
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-medium">用户</h4>
+                            <p class="text-gray-medium mt-1">普通用户</p>
+                            <button class="mt-3 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm">
+                                编辑个人信息
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-medium">用户名</span>
+                            <span class="font-medium">user123</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-medium">邮箱</span>
+                            <span class="font-medium">user123@example.com</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-medium">手机号</span>
+                            <span class="font-medium">138****8888</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-medium">注册时间</span>
+                            <span class="font-medium">2026-01-01</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 账户设置 -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <h3 class="font-medium text-dark mb-4">账户设置</h3>
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="font-medium mb-3">修改密码</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-medium mb-2">当前密码</label>
+                                <input type="password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-medium mb-2">新密码</label>
+                                <input type="password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-medium mb-2">确认新密码</label>
+                                <input type="password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90">
+                                保存修改
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-medium mb-3">通知设置</h4>
+                        <div class="space-y-3">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" checked class="rounded text-primary focus:ring-primary/50">
+                                <span>站内信通知</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" checked class="rounded text-primary focus:ring-primary/50">
+                                <span>邮件通知</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" class="rounded text-primary focus:ring-primary/50">
+                                <span>短信通知</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" checked class="rounded text-primary focus:ring-primary/50">
+                                <span>企业微信通知</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 订阅管理 -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="font-medium text-dark mb-4">订阅管理</h3>
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between p-4 bg-gray-light rounded-lg">
+                        <div>
+                            <h4 class="font-medium">免费版</h4>
+                            <p class="text-sm text-gray-medium mt-1">基础功能，有限的数据访问</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-lg font-bold">¥0</span>
+                            <button class="mt-3 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm">
+                                当前版本
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-gray-light rounded-lg">
+                        <div>
+                            <h4 class="font-medium">专业版</h4>
+                            <p class="text-sm text-gray-medium mt-1">高级功能，完整的数据访问</p>
+                            <ul class="mt-2 space-y-1 text-sm text-gray-medium">
+                                <li class="flex items-center gap-2">
+                                    <i class="fa fa-check text-success"></i>
+                                    <span>完整的信号监控</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fa fa-check text-success"></i>
+                                    <span>高级策略回测</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fa fa-check text-success"></i>
+                                    <span>AI模型分析</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-lg font-bold">¥999/月</span>
+                            <button class="mt-3 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm">
+                                立即升级
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-gray-light rounded-lg">
+                        <div>
+                            <h4 class="font-medium">企业版</h4>
+                            <p class="text-sm text-gray-medium mt-1">企业级功能，定制化服务</p>
+                            <ul class="mt-2 space-y-1 text-sm text-gray-medium">
+                                <li class="flex items-center gap-2">
+                                    <i class="fa fa-check text-success"></i>
+                                    <span>所有专业版功能</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fa fa-check text-success"></i>
+                                    <span>定制化策略开发</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fa fa-check text-success"></i>
+                                    <span>专属客服</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-lg font-bold">¥9999/月</span>
+                            <button class="mt-3 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm">
+                                联系销售
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // 初始化图表
+        document.addEventListener('DOMContentLoaded', function() {
+            // 上证指数迷你图
+            const shIndexCtx = document.getElementById('shIndexChart').getContext('2d');
+            new Chart(shIndexCtx, {
+                type: 'line',
+                data: {
+                    labels: ['', '', '', '', '', '', '', '', '', ''],
+                    datasets: [{
+                        data: [3820, 3835, 3828, 3840, 3832, 3845, 3850, 3848, 3852, 3852],
+                        borderColor: '#52c41a',
+                        backgroundColor: 'rgba(82, 196, 26, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: false
+                        },
+                        y: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // 创业板指迷你图
+            const cybIndexCtx = document.getElementById('cybIndexChart').getContext('2d');
+            new Chart(cybIndexCtx, {
+                type: 'line',
+                data: {
+                    labels: ['', '', '', '', '', '', '', '', '', ''],
+                    datasets: [{
+                        data: [2180, 2175, 2185, 2178, 2170, 2165, 2160, 2158, 2156, 2156],
+                        borderColor: '#f5222d',
+                        backgroundColor: 'rgba(245, 34, 45, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: false
+                        },
+                        y: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // 大盘指数走势图
+            const marketTrendCtx = document.getElementById('marketTrendChart').getContext('2d');
+            new Chart(marketTrendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                    datasets: [
+                        {
+                            label: '上证指数',
+                            data: [3200, 3300, 3250, 3400, 3500, 3450, 3600, 3700, 3650, 3750, 3800, 3852],
+                            borderColor: '#1890ff',
+                            backgroundColor: 'rgba(24, 144, 255, 0.1)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '创业板指',
+                            data: [1800, 1900, 1850, 2000, 2100, 2050, 2200, 2150, 2100, 2150, 2200, 2156],
+                            borderColor: '#722ed1',
+                            backgroundColor: 'rgba(114, 46, 209, 0.1)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 8
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 情绪信号图
+            const emotionCtx = document.getElementById('emotionChart').getContext('2d');
+            new Chart(emotionCtx, {
+                type: 'line',
+                data: {
+                    labels: ['9:30', '10:00', '10:30', '11:00', '11:30', '13:30', '14:00', '14:30', '15:00'],
+                    datasets: [{
+                        data: [60, 65, 70, 75, 72, 78, 80, 75, 75],
+                        borderColor: '#fa8c16',
+                        backgroundColor: 'rgba(250, 140, 22, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: false
+                        },
+                        y: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // K线图模拟
+            const klineCtx = document.getElementById('klineChart').getContext('2d');
+            new Chart(klineCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                    datasets: [{
+                        data: [3200, 3300, 3250, 3400, 3500, 3450, 3600, 3700, 3650, 3750, 3800, 3852],
+                        borderColor: '#52c41a',
+                        backgroundColor: 'rgba(82, 196, 26, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // ETF组合表现图
+            const etfCtx = document.getElementById('etfChart').getContext('2d');
+            new Chart(etfCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                    datasets: [
+                        {
+                            label: '沪深300ETF',
+                            data: [100, 105, 103, 108, 110, 109, 115, 120, 118, 122, 125, 128],
+                            borderColor: '#1890ff',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0.4
+                        },
+                        {
+                            label: '中证500ETF',
+                            data: [100, 102, 104, 106, 108, 110, 115, 118, 120, 122, 125, 126],
+                            borderColor: '#52c41a',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0.4
+                        },
+                        {
+                            label: '券商ETF',
+                            data: [100, 98, 100, 105, 110, 115, 120, 125, 130, 135, 140, 142],
+                            borderColor: '#fa8c16',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 8
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 个股K线图模拟
+            const stockKlineCtx = document.getElementById('stockKlineChart').getContext('2d');
+            new Chart(stockKlineCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                    datasets: [{
+                        data: [45, 50, 48, 55, 60, 58, 65, 70, 68, 75, 80, 85.25],
+                        borderColor: '#52c41a',
+                        backgroundColor: 'rgba(82, 196, 26, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 资金流向图
+            const fundFlowCtx = document.getElementById('fundFlowChart').getContext('2d');
+            new Chart(fundFlowCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['主力资金', '超大单', '大单', '中单', '小单'],
+                    datasets: [{
+                        data: [12.5, 8.2, 4.3, -1.2, -0.8],
+                        backgroundColor: [
+                            '#52c41a',
+                            '#52c41a',
+                            '#52c41a',
+                            '#f5222d',
+                            '#f5222d'
+                        ],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 回测结果图
+            const backtestResultCtx = document.getElementById('backtestResultChart').getContext('2d');
+            new Chart(backtestResultCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                    datasets: [
+                        {
+                            label: '策略收益',
+                            data: [100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 145.25],
+                            borderColor: '#52c41a',
+                            backgroundColor: 'rgba(82, 196, 26, 0.1)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '基准收益',
+                            data: [100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 120, 122],
+                            borderColor: '#1890ff',
+                            backgroundColor: 'rgba(24, 144, 255, 0.1)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 8
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 导航切换功能
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('main > section');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 移除所有导航项的active类
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    // 添加当前导航项的active类
+                    this.classList.add('active');
+                    
+                    // 隐藏所有section
+                    sections.forEach(section => section.classList.add('hidden'));
+                    // 显示对应section
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.classList.remove('hidden');
+                    }
+                });
+            });
+
+            // 顶部导航切换功能
+            const topNavItems = document.querySelectorAll('header nav a');
+            topNavItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 移除所有顶部导航项的active类
+                    topNavItems.forEach(nav => nav.classList.remove('text-primary', 'font-medium'));
+                    topNavItems.forEach(nav => nav.classList.add('text-gray-medium', 'hover:text-primary'));
+                    // 添加当前导航项的active类
+                    this.classList.remove('text-gray-medium', 'hover:text-primary');
+                    this.classList.add('text-primary', 'font-medium');
+                    
+                    // 隐藏所有section
+                    sections.forEach(section => section.classList.add('hidden'));
+                    // 显示对应section
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.classList.remove('hidden');
+                    }
+                    
+                    // 同步侧边栏导航
+                    navItems.forEach(nav => {
+                        nav.classList.remove('active');
+                        if (nav.getAttribute('href') === this.getAttribute('href')) {
+                            nav.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // 标签页切换功能
+            const tabButtons = document.querySelectorAll('button[class*="border-b-2"]');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const parent = this.closest('.border-b');
+                    const siblings = parent.querySelectorAll('button');
+                    siblings.forEach(btn => {
+                        btn.classList.remove('border-b-2', 'border-primary', 'text-primary', 'font-medium');
+                        btn.classList.add('text-gray-medium', 'hover:text-primary');
+                    });
+                    this.classList.remove('text-gray-medium', 'hover:text-primary');
+                    this.classList.add('border-b-2', 'border-primary', 'text-primary', 'font-medium');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

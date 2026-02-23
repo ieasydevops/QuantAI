@@ -1,0 +1,681 @@
+{
+  "entities": [
+    {
+      "name": "QuantAI",
+      "entityType": "project",
+      "observations": [
+        "智能量化交易终端",
+        "包含前端和后端服务",
+        "使用 Docker Compose 部署",
+        "支持 AI 分析和交易信号"
+      ]
+    },
+    {
+      "name": "React",
+      "entityType": "technology",
+      "observations": [
+        "前端框架",
+        "版本: ^19.2.4",
+        "用于构建用户界面"
+      ]
+    },
+    {
+      "name": "TypeScript",
+      "entityType": "programming_language",
+      "observations": [
+        "静态类型编程语言",
+        "版本: ~5.8.2",
+        "JavaScript 的超集"
+      ]
+    },
+    {
+      "name": "AINews",
+      "entityType": "frontend_component",
+      "observations": [
+        "前端组件",
+        "位于 components/AINews.tsx",
+        "React 组件"
+      ]
+    },
+    {
+      "name": "AnalysisColumn",
+      "entityType": "frontend_component",
+      "observations": [
+        "前端组件",
+        "位于 components/AnalysisColumn.tsx",
+        "React 组件"
+      ]
+    },
+    {
+      "name": "BacktestDashboard",
+      "entityType": "frontend_component",
+      "observations": [
+        "前端组件",
+        "位于 components/BacktestDashboard.tsx",
+        "React 组件"
+      ]
+    },
+    {
+      "name": "BottomTicker",
+      "entityType": "frontend_component",
+      "observations": [
+        "前端组件",
+        "位于 components/BottomTicker.tsx",
+        "React 组件"
+      ]
+    },
+    {
+      "name": "MainLinePanel",
+      "entityType": "frontend_component",
+      "observations": [
+        "前端组件",
+        "位于 components/MainLinePanel.tsx",
+        "React 组件"
+      ]
+    },
+    {
+      "name": "MarketCenter",
+      "entityType": "frontend_component",
+      "observations": [
+        "前端组件",
+        "位于 components/MarketCenter.tsx",
+        "React 组件"
+      ]
+    },
+    {
+      "name": "PatternAlert",
+      "entityType": "frontend_component",
+      "observations": [
+        "前端组件",
+        "位于 components/PatternAlert.tsx",
+        "React 组件"
+      ]
+    },
+    {
+      "name": "StockPicker",
+      "entityType": "frontend_component",
+      "observations": [
+        "前端组件",
+        "位于 components/StockPicker.tsx",
+        "React 组件"
+      ]
+    },
+    {
+      "name": "TimingColumn",
+      "entityType": "frontend_component",
+      "observations": [
+        "前端组件",
+        "位于 components/TimingColumn.tsx",
+        "React 组件"
+      ]
+    },
+    {
+      "name": "TimingPanel",
+      "entityType": "frontend_component",
+      "observations": [
+        "前端组件",
+        "位于 components/TimingPanel.tsx",
+        "React 组件"
+      ]
+    },
+    {
+      "name": "GaugeChart",
+      "entityType": "chart_component",
+      "observations": [
+        "图表组件",
+        "位于 src/components/Charts/GaugeChart/",
+        "用于数据可视化"
+      ]
+    },
+    {
+      "name": "HeatMap",
+      "entityType": "chart_component",
+      "observations": [
+        "图表组件",
+        "位于 src/components/Charts/HeatMap/",
+        "用于数据可视化"
+      ]
+    },
+    {
+      "name": "KLineChart",
+      "entityType": "chart_component",
+      "observations": [
+        "图表组件",
+        "位于 src/components/Charts/KLineChart/",
+        "用于数据可视化"
+      ]
+    },
+    {
+      "name": "SignalChart",
+      "entityType": "chart_component",
+      "observations": [
+        "图表组件",
+        "位于 src/components/Charts/SignalChart/",
+        "用于数据可视化"
+      ]
+    },
+    {
+      "name": "IndexPanel",
+      "entityType": "market_component",
+      "observations": [
+        "市场组件",
+        "位于 src/components/Market/IndexPanel/",
+        "显示市场数据"
+      ]
+    },
+    {
+      "name": "MarketStatus",
+      "entityType": "market_component",
+      "observations": [
+        "市场组件",
+        "位于 src/components/Market/MarketStatus/",
+        "显示市场数据"
+      ]
+    },
+    {
+      "name": "SectorFlow",
+      "entityType": "market_component",
+      "observations": [
+        "市场组件",
+        "位于 src/components/Market/SectorFlow/",
+        "显示市场数据"
+      ]
+    },
+    {
+      "name": "EmotionSignal",
+      "entityType": "signal_component",
+      "observations": [
+        "信号组件",
+        "位于 src/components/Signal/EmotionSignal/",
+        "显示交易信号"
+      ]
+    },
+    {
+      "name": "MainLineSignal",
+      "entityType": "signal_component",
+      "observations": [
+        "信号组件",
+        "位于 src/components/Signal/MainLineSignal/",
+        "显示交易信号"
+      ]
+    },
+    {
+      "name": "TimingSignal",
+      "entityType": "signal_component",
+      "observations": [
+        "信号组件",
+        "位于 src/components/Signal/TimingSignal/",
+        "显示交易信号"
+      ]
+    },
+    {
+      "name": "Go",
+      "entityType": "programming_language",
+      "observations": [
+        "后端编程语言",
+        "用于构建 API 网关和服务",
+        "编译型语言"
+      ]
+    },
+    {
+      "name": "APIGateway",
+      "entityType": "backend_service",
+      "observations": [
+        "API 网关服务",
+        "位于 quantai-backend/cmd/api-gateway/",
+        "处理 HTTP 请求"
+      ]
+    },
+    {
+      "name": "BacktestEngine",
+      "entityType": "backend_service",
+      "observations": [
+        "回测引擎服务",
+        "位于 quantai-backend/internal/service/backtest/",
+        "用于策略回测"
+      ]
+    },
+    {
+      "name": "SignalEngine",
+      "entityType": "backend_service",
+      "observations": [
+        "信号引擎服务",
+        "位于 quantai-backend/internal/service/impl/",
+        "生成交易信号"
+      ]
+    },
+    {
+      "name": "ModelManager",
+      "entityType": "backend_service",
+      "observations": [
+        "模型管理服务",
+        "位于 quantai-backend/internal/service/impl/",
+        "管理 AI 模型"
+      ]
+    },
+    {
+      "name": "Docker",
+      "entityType": "infrastructure",
+      "observations": [
+        "容器化平台",
+        "用于部署项目",
+        "使用 docker-compose 管理"
+      ]
+    },
+    {
+      "name": "PostgreSQL",
+      "entityType": "database",
+      "observations": [
+        "关系型数据库",
+        "版本: 15-alpine",
+        "用于存储项目数据"
+      ]
+    },
+    {
+      "name": "Redis",
+      "entityType": "cache",
+      "observations": [
+        "内存缓存",
+        "版本: 7-alpine",
+        "用于缓存数据"
+      ]
+    },
+    {
+      "name": "Kafka",
+      "entityType": "message_queue",
+      "observations": [
+        "消息队列",
+        "版本: 3.5",
+        "用于服务间通信"
+      ]
+    },
+    {
+      "name": "Prometheus",
+      "entityType": "monitoring",
+      "observations": [
+        "监控系统",
+        "版本: v2.43.0",
+        "用于监控服务状态"
+      ]
+    },
+    {
+      "name": "Grafana",
+      "entityType": "visualization",
+      "observations": [
+        "数据可视化工具",
+        "版本: 9.5.2",
+        "用于展示监控数据"
+      ]
+    },
+    {
+      "name": "AntDesign",
+      "entityType": "ui_library",
+      "observations": [
+        "UI 组件库",
+        "版本: ^5.18.0",
+        "用于前端界面"
+      ]
+    },
+    {
+      "name": "ECharts",
+      "entityType": "chart_library",
+      "observations": [
+        "图表库",
+        "版本: ^5.5.0",
+        "用于数据可视化"
+      ]
+    },
+    {
+      "name": "Recharts",
+      "entityType": "chart_library",
+      "observations": [
+        "React 图表库",
+        "版本: ^3.7.0",
+        "用于数据可视化"
+      ]
+    },
+    {
+      "name": "GoogleGenAI",
+      "entityType": "ai_service",
+      "observations": [
+        "Google Gemini AI 服务",
+        "版本: ^1.39.0",
+        "用于 AI 分析"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "QuantAI",
+      "to": "AINews",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "AnalysisColumn",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "BacktestDashboard",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "BottomTicker",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "MainLinePanel",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "MarketCenter",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "PatternAlert",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "StockPicker",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "TimingColumn",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "TimingPanel",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "APIGateway",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "BacktestEngine",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "SignalEngine",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "ModelManager",
+      "relationType": "contains"
+    },
+    {
+      "from": "QuantAI",
+      "to": "Docker",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "PostgreSQL",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "Redis",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "Kafka",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "Prometheus",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "Grafana",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "React",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "TypeScript",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "Go",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "AntDesign",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "ECharts",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "Recharts",
+      "relationType": "uses"
+    },
+    {
+      "from": "QuantAI",
+      "to": "GoogleGenAI",
+      "relationType": "uses"
+    },
+    {
+      "from": "AINews",
+      "to": "React",
+      "relationType": "uses"
+    },
+    {
+      "from": "AINews",
+      "to": "TypeScript",
+      "relationType": "uses"
+    },
+    {
+      "from": "AnalysisColumn",
+      "to": "React",
+      "relationType": "uses"
+    },
+    {
+      "from": "AnalysisColumn",
+      "to": "TypeScript",
+      "relationType": "uses"
+    },
+    {
+      "from": "BacktestDashboard",
+      "to": "React",
+      "relationType": "uses"
+    },
+    {
+      "from": "BacktestDashboard",
+      "to": "TypeScript",
+      "relationType": "uses"
+    },
+    {
+      "from": "BottomTicker",
+      "to": "React",
+      "relationType": "uses"
+    },
+    {
+      "from": "BottomTicker",
+      "to": "TypeScript",
+      "relationType": "uses"
+    },
+    {
+      "from": "MainLinePanel",
+      "to": "React",
+      "relationType": "uses"
+    },
+    {
+      "from": "MainLinePanel",
+      "to": "TypeScript",
+      "relationType": "uses"
+    },
+    {
+      "from": "MarketCenter",
+      "to": "React",
+      "relationType": "uses"
+    },
+    {
+      "from": "MarketCenter",
+      "to": "TypeScript",
+      "relationType": "uses"
+    },
+    {
+      "from": "PatternAlert",
+      "to": "React",
+      "relationType": "uses"
+    },
+    {
+      "from": "PatternAlert",
+      "to": "TypeScript",
+      "relationType": "uses"
+    },
+    {
+      "from": "StockPicker",
+      "to": "React",
+      "relationType": "uses"
+    },
+    {
+      "from": "StockPicker",
+      "to": "TypeScript",
+      "relationType": "uses"
+    },
+    {
+      "from": "TimingColumn",
+      "to": "React",
+      "relationType": "uses"
+    },
+    {
+      "from": "TimingColumn",
+      "to": "TypeScript",
+      "relationType": "uses"
+    },
+    {
+      "from": "TimingPanel",
+      "to": "React",
+      "relationType": "uses"
+    },
+    {
+      "from": "TimingPanel",
+      "to": "TypeScript",
+      "relationType": "uses"
+    },
+    {
+      "from": "APIGateway",
+      "to": "Go",
+      "relationType": "uses"
+    },
+    {
+      "from": "BacktestEngine",
+      "to": "Go",
+      "relationType": "uses"
+    },
+    {
+      "from": "SignalEngine",
+      "to": "Go",
+      "relationType": "uses"
+    },
+    {
+      "from": "ModelManager",
+      "to": "Go",
+      "relationType": "uses"
+    },
+    {
+      "from": "SignalEngine",
+      "to": "ModelManager",
+      "relationType": "depends_on"
+    },
+    {
+      "from": "APIGateway",
+      "to": "PostgreSQL",
+      "relationType": "depends_on"
+    },
+    {
+      "from": "APIGateway",
+      "to": "Redis",
+      "relationType": "depends_on"
+    },
+    {
+      "from": "APIGateway",
+      "to": "Kafka",
+      "relationType": "depends_on"
+    },
+    {
+      "from": "React",
+      "to": "APIGateway",
+      "relationType": "interacts_with"
+    }
+  ],
+  "observations": [
+    {
+      "entityName": "QuantAI",
+      "contents": [
+        "项目结构清晰，分为前端和后端",
+        "使用 Docker Compose 进行容器化部署",
+        "支持多视图切换：首页、AI资讯、模拟业绩、择时系统等",
+        "集成了多种图表和数据可视化组件"
+      ]
+    },
+    {
+      "entityName": "MarketCenter",
+      "contents": [
+        "市场中心组件",
+        "显示股票列表",
+        "支持股票选择功能",
+        "提供市场数据展示"
+      ]
+    },
+    {
+      "entityName": "TimingColumn",
+      "contents": [
+        "择时系统组件",
+        "显示交易信号",
+        "提供择时分析功能"
+      ]
+    },
+    {
+      "entityName": "AINews",
+      "contents": [
+        "AI 资讯组件",
+        "显示相关新闻",
+        "集成了 Google Gemini AI 服务"
+      ]
+    },
+    {
+      "entityName": "BacktestDashboard",
+      "contents": [
+        "模拟业绩组件",
+        "显示回测结果",
+        "提供策略评估功能"
+      ]
+    },
+    {
+      "entityName": "SignalEngine",
+      "contents": [
+        "基于市场数据生成交易信号",
+        "可能集成了 AI 分析能力",
+        "为前端提供交易建议"
+      ]
+    }
+  ]
+}

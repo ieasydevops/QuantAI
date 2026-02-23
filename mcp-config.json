@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "wenda_query": {
+      "url": "https://wenda-query-vlejiocfkf.cn-shenzhen.fcapp.run/sse",
+      "headers": {
+        "Authorization": "Bearer TDX_WENDA_TRIAL_KEY_688318"
+      }
+    }
+  }
+}
